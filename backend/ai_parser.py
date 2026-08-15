@@ -16,19 +16,11 @@ Two things live here:
 """
 import re
 
-# ---------------------------------------------------------------------
-# Priority keyword groups, checked in this exact order (group i wins
-# if both groups match).
-# ---------------------------------------------------------------------
+
 GROUP_I_HIGH = ["urgent", "asap"]
 GROUP_II_LOW = ["whenever", "low priority"]
 
-# ---------------------------------------------------------------------
-# Due-date phrase candidates, checked in this exact order. The
-# "next <weekday>" two-word phrases are listed (Mon-Sun) before the
-# bare weekday names (Mon-Sun), so a "next friday" match is always
-# found before the bare "friday" check ever runs.
-# ---------------------------------------------------------------------
+
 DATE_CANDIDATES = [
     "today",
     "tomorrow",
@@ -72,13 +64,10 @@ def mock_parse_task(description: str) -> dict:
     Returns {"title": str, "priority": "low"|"medium"|"high",
              "due_date_hint": str | None}
     """
-    # (a) Lower-cased working copy for keyword matching only; the
-    # original-cased description is kept untouched for the title step.
+
     lower = description.lower()
 
-    # (b) Priority -- group (i) checked before group (ii); group (i)
-    # wins if both are present. Title-stripping removes every matched
-    # keyword occurrence from *both* groups, not just the deciding one.
+
     matched_high_keywords = [kw for kw in GROUP_I_HIGH if kw in lower]
     matched_low_keywords = [kw for kw in GROUP_II_LOW if kw in lower]
 
@@ -91,17 +80,14 @@ def mock_parse_task(description: str) -> dict:
 
     strip_keywords = matched_high_keywords + matched_low_keywords
 
-    # (c) Due-date hint -- first matching candidate in DATE_CANDIDATES
-    # order wins; everything after it is never checked.
+
     due_date_hint = None
     for candidate in DATE_CANDIDATES:
         if candidate in lower:
             due_date_hint = candidate
             break
 
-    # (d) Title -- remove every matched span (case-insensitively) from
-    # the *original-cased* description, collapse the whitespace left
-    # behind by removed spans down to single spaces, then strip.
+
     title = description
     removal_terms = list(strip_keywords)
     if due_date_hint:

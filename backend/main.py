@@ -16,13 +16,7 @@ import time
 import logging
 from typing import Optional
 
-# On Windows, `uvicorn main:app --reload` spawns a reloader subprocess
-# that does not always inherit this file's directory on sys.path, which
-# makes the plain `from database import ...` / `from models import ...`
-# imports below fail with ModuleNotFoundError even though the file runs
-# fine directly. Forcing this directory onto sys.path makes the imports
-# resolve the same way regardless of OS, reload mode, or the directory
-# uvicorn happens to be launched from.
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from fastapi import FastAPI, Depends, HTTPException, Request
@@ -37,7 +31,7 @@ import schemas
 from algorithms import insertion_sort, binary_search, linear_search
 from ai_parser import build_quick_add_messages, mock_parse_task
 
-# Create tables on startup if they don't exist yet.
+
 Base.metadata.create_all(bind=engine)
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -45,11 +39,7 @@ logger = logging.getLogger("taskflow")
 
 app = FastAPI(title="TaskFlow API")
 
-# ---------------------------------------------------------------------
-# Section 3, optional real-LLM path: strictly an enhancement layered on
-# top of the required mock, never a replacement. Off by default; grading
-# always runs with this flag unset, so it must never be required.
-# ---------------------------------------------------------------------
+
 USE_REAL_LLM = os.environ.get("USE_REAL_LLM", "false").lower() == "true"
 LLM_API_KEY = os.environ.get("LLM_API_KEY")
 
@@ -99,12 +89,7 @@ def call_real_llm(messages: list[dict]) -> dict:
         logger.warning(f"Real LLM call failed ({e!r}); falling back to mock parser.")
         return mock_parse_task(messages[1]["content"])
 
-# ---------------------------------------------------------------------
-# CORS (Section 1, Task 8)
-# ---------------------------------------------------------------------
-# Explicit origin(s) for the frontend's actual local static-server
-# address, explicit methods, explicit headers -- nothing left at a
-# permissive wildcard default.
+
 FRONTEND_ORIGINS = [
     "http://127.0.0.1:5500",
     "http://localhost:5500",
@@ -121,10 +106,7 @@ app.add_middleware(
 )
 
 
-# ---------------------------------------------------------------------
-# Middleware (Section 1, Task 7): logs method, path, and processing
-# time (ms) for every request.
-# ---------------------------------------------------------------------
+
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     start = time.perf_counter()
@@ -134,9 +116,7 @@ async def log_requests(request: Request, call_next):
     return response
 
 
-# ---------------------------------------------------------------------
-# Users
-# ---------------------------------------------------------------------
+
 @app.post("/users", response_model=schemas.UserOut, status_code=201)
 def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
     existing = db.query(models.User).filter(models.User.email == user.email).first()
@@ -154,9 +134,7 @@ def list_users(db: Session = Depends(get_db)):
     return db.query(models.User).all()
 
 
-# ---------------------------------------------------------------------
-# Projects
-# ---------------------------------------------------------------------
+
 @app.post("/projects", response_model=schemas.ProjectOut, status_code=201)
 def create_project(project: schemas.ProjectCreate, db: Session = Depends(get_db)):
     owner = db.query(models.User).filter(models.User.id == project.owner_id).first()
@@ -184,10 +162,7 @@ def get_project(project_id: int, db: Session = Depends(get_db)):
     return project
 
 
-# ---------------------------------------------------------------------
-# Project statistics (Section 1, Task 5)
-# SQL-side aggregation (COUNT + GROUP BY via a join), not Python loops.
-# ---------------------------------------------------------------------
+
 @app.get("/projects/{project_id}/stats", response_model=schemas.ProjectStats)
 def project_stats(project_id: int, db: Session = Depends(get_db)):
     project = db.query(models.Project).filter(models.Project.id == project_id).first()
@@ -214,9 +189,7 @@ def project_stats(project_id: int, db: Session = Depends(get_db)):
     )
 
 
-# ---------------------------------------------------------------------
-# Tasks: full CRUD
-# ---------------------------------------------------------------------
+
 @app.post("/tasks", response_model=schemas.TaskOut, status_code=201)
 def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
     project = db.query(models.Project).filter(models.Project.id == task.project_id).first()
@@ -229,8 +202,7 @@ def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
     return db_task
 
 
-# Priority is only meaningfully orderable via an explicit rank, since
-# "high" > "medium" > "low" isn't true alphabetically.
+
 PRIORITY_RANK = {"low": 1, "medium": 2, "high": 3}
 
 
@@ -257,8 +229,7 @@ def quick_add_task(payload: schemas.QuickAddRequest, db: Session = Depends(get_d
             ],
         )
 
-    # Role-based prompt structure, built the same way regardless of
-    # which parser answers it (Section 3, Task 2).
+    
     messages = build_quick_add_messages(payload.description)
 
     if USE_REAL_LLM and LLM_API_KEY:
@@ -266,8 +237,7 @@ def quick_add_task(payload: schemas.QuickAddRequest, db: Session = Depends(get_d
     else:
         parsed = mock_parse_task(payload.description)
 
-    # Validate what's about to be persisted against the Pydantic model
-    # before writing it -- if this fails, no row is created.
+    
     try:
         task_data = schemas.TaskCreate(
             title=parsed["title"],
@@ -315,8 +285,7 @@ def list_tasks(sort: Optional[str] = None, db: Session = Depends(get_db)):
         for record in records:
             del record["_priority_rank"]
     elif sort == "due_date":
-        # Text column: sorted lexicographically by insertion_sort. None
-        # values sort first so undated tasks surface at the top.
+        
         for record in records:
             record["_due_sort_key"] = record["due_date"] or ""
         insertion_sort(records, "_due_sort_key")

@@ -1,12 +1,4 @@
-/* =====================================================================
-   TaskFlow dashboard logic
-   - Talks to the real Section 1 backend over the Fetch API (no mock
-     data layer anywhere).
-   - Renders the task list with document.createElement/appendChild,
-     using textContent for anything that came from user input.
-   - Caches the task list in localStorage so the page never shows a
-     blank list while the live request is in flight.
-   ===================================================================== */
+
 
 const API_BASE = "http://127.0.0.1:8000";
 const CACHE_KEY = "taskflow_tasks_cache";
@@ -17,9 +9,7 @@ const state = {
   editingTaskId: null,
 };
 
-// -----------------------------------------------------------------------
-// DOM references
-// -----------------------------------------------------------------------
+
 const form = document.getElementById("add-task-form");
 const titleInput = document.getElementById("task-title");
 const titleError = document.getElementById("task-title-error");
@@ -31,9 +21,7 @@ const emptyStateEl = document.getElementById("empty-state");
 const statusEl = document.getElementById("console-status");
 const connIndicator = document.getElementById("conn-indicator");
 
-// -----------------------------------------------------------------------
-// localStorage cache helpers (Section 1, Task 14)
-// -----------------------------------------------------------------------
+
 function cacheTasks(tasks) {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify(tasks));
@@ -52,10 +40,7 @@ function readCachedTasks() {
   }
 }
 
-// -----------------------------------------------------------------------
-// Rendering — built entirely with createElement/appendChild, never
-// innerHTML for user-provided values (Section 1, Task 11).
-// -----------------------------------------------------------------------
+
 function priorityLabel(priority) {
   return priority.charAt(0).toUpperCase() + priority.slice(1);
 }
@@ -66,7 +51,7 @@ function projectLabel(projectId) {
 }
 
 function renderTaskList() {
-  taskListEl.textContent = ""; // clear without innerHTML string-building
+  taskListEl.textContent = ""; 
 
   if (state.tasks.length === 0) {
     emptyStateEl.hidden = false;
@@ -100,7 +85,7 @@ function buildTaskRow(task) {
 
   const titleEl = document.createElement("div");
   titleEl.className = "task-item__title" + (task.status === "done" ? " done" : "");
-  titleEl.textContent = task.title; // textContent, never innerHTML
+  titleEl.textContent = task.title; 
   body.appendChild(titleEl);
 
   const meta = document.createElement("div");
@@ -235,9 +220,7 @@ function buildEditRow(task) {
   return item;
 }
 
-// -----------------------------------------------------------------------
-// Backend calls (Fetch API) — CRUD wiring (Section 1, integration)
-// -----------------------------------------------------------------------
+
 async function fetchProjects() {
   const res = await fetch(`${API_BASE}/projects`);
   if (!res.ok) throw new Error(`GET /projects failed: ${res.status}`);
@@ -313,9 +296,7 @@ async function deleteTask(taskId) {
   renderTaskList();
 }
 
-// -----------------------------------------------------------------------
-// Add-task form: validation + submit (Section 1, Tasks 12 & 13)
-// -----------------------------------------------------------------------
+
 function showTitleError(message) {
   titleError.textContent = message;
   titleError.classList.add("visible");
@@ -359,10 +340,7 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-// -----------------------------------------------------------------------
-// Startup: render cached tasks immediately, then reconcile with the
-// live backend once the fetch resolves (Section 1, Task 14).
-// -----------------------------------------------------------------------
+
 async function init() {
   state.tasks = readCachedTasks();
   renderTaskList();

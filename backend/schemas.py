@@ -9,9 +9,7 @@ from typing import Optional, List
 from pydantic import BaseModel, EmailStr, Field, field_validator, ConfigDict
 
 
-# ---------------------------------------------------------------------
-# User schemas
-# ---------------------------------------------------------------------
+
 class UserCreate(BaseModel):
     name: str
     email: EmailStr
@@ -32,9 +30,7 @@ class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-# ---------------------------------------------------------------------
-# Project schemas
-# ---------------------------------------------------------------------
+
 class ProjectCreate(BaseModel):
     name: str
     description: Optional[str] = None
@@ -57,14 +53,11 @@ class ProjectOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-# ---------------------------------------------------------------------
-# Task schemas
-# ---------------------------------------------------------------------
+
 class TaskBase(BaseModel):
     title: str
     description: Optional[str] = None
-    # Field constraint (Section 1, Task 4): priority is restricted to a
-    # closed 3-value set via a regex pattern.
+    
     priority: str = Field(
         default="medium",
         pattern="^(low|medium|high)$",
@@ -74,8 +67,7 @@ class TaskBase(BaseModel):
     status: str = "pending"
     project_id: int
 
-    # Custom validator (Section 1, Task 4): reject a blank title after
-    # trimming whitespace.
+    
     @field_validator("title")
     @classmethod
     def title_not_blank(cls, v: str) -> str:
@@ -114,9 +106,7 @@ class TaskOut(TaskBase):
     model_config = ConfigDict(from_attributes=True)
 
 
-# ---------------------------------------------------------------------
-# Quick-add schema (Section 3)
-# ---------------------------------------------------------------------
+
 class QuickAddRequest(BaseModel):
     """
     Intentionally does NOT reject a blank/whitespace-only description:
@@ -128,9 +118,7 @@ class QuickAddRequest(BaseModel):
     project_id: int
 
 
-# ---------------------------------------------------------------------
-# Stats schema (Section 1, Task 5)
-# ---------------------------------------------------------------------
+
 class ProjectStats(BaseModel):
     project_id: int
     project_name: str
