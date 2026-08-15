@@ -1,16 +1,4 @@
-/* =====================================================================
-   TaskFlow — Dark Store Ops Console
-   Design tokens
-   ---------------------------------------------------------------------
-   Color    #ECEEF1 fog (page bg) · #FFFFFF surface · #1B2430 ink
-            #5B6472 muted ink · #2B3A67 indigo (structural accent)
-            #D64550 high · #E8A33D medium · #3E8E7E low
-   Type     IBM Plex Sans Condensed (labels/eyebrows, tracked caps)
-            IBM Plex Sans (body/UI) · IBM Plex Mono (ids, due dates)
-   Signature  Each task row carries a colored "manifest tab" on its
-              left edge — the priority bar — echoing a warehouse bin
-              label, plus a monospace ticket id (#T-001).
-   ===================================================================== */
+
 
 :root {
   --fog: #ECEEF1;
@@ -68,9 +56,7 @@ button, input, select {
   font-family: inherit;
 }
 
-/* ---------------------------------------------------------------------
-   Sticky dispatch bar (persistent element — Task 9)
-   --------------------------------------------------------------------- */
+
 .dispatch-bar {
   position: sticky;
   top: 0;
@@ -122,9 +108,7 @@ button, input, select {
   letter-spacing: 0.08em;
 }
 
-/* ---------------------------------------------------------------------
-   Add-task form
-   --------------------------------------------------------------------- */
+
 .add-task-form {
   display: flex;
   align-items: flex-end;
@@ -245,9 +229,7 @@ button, input, select {
   font-size: 12px;
 }
 
-/* ---------------------------------------------------------------------
-   Console body
-   --------------------------------------------------------------------- */
+
 .console {
   max-width: 980px;
   margin: 0 auto;
@@ -288,8 +270,7 @@ button, input, select {
 .legend-chip--medium { background: var(--medium-bg); color: var(--medium); }
 .legend-chip--low { background: var(--low-bg); color: var(--low); }
 
-/* Task list container — deliberate box model: visible padding, border,
-   margin (Section 1, Task 10). */
+
 .task-list {
   display: flex;
   flex-direction: column;
@@ -302,7 +283,7 @@ button, input, select {
   min-height: 60px;
 }
 
-/* Individual task item — its own visible padding/border/margin */
+
 .task-item {
   display: grid;
   grid-template-columns: 10px 70px 1fr auto auto auto;
@@ -450,9 +431,7 @@ button, input, select {
 .conn-indicator--live { background: var(--low-bg); color: var(--low); }
 .conn-indicator--offline { background: var(--high-bg); color: var(--high); }
 
-/* =====================================================================
-   Breakpoint 1 — tablet / narrow desktop (Task 10)
-   ===================================================================== */
+
 @media (max-width: 768px) {
   .dispatch-bar {
     padding: 16px 18px;
@@ -491,9 +470,7 @@ button, input, select {
   }
 }
 
-/* =====================================================================
-   Breakpoint 2 — phone (Task 10)
-   ===================================================================== */
+
 @media (max-width: 480px) {
   .dispatch-bar__subtitle { display: none; }
 

@@ -16,8 +16,7 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 
 SQLALCHEMY_DATABASE_URL = "sqlite:///./taskflow.db"
 
-# check_same_thread=False is required for SQLite when it's accessed from
-# multiple threads, which FastAPI/uvicorn do by default.
+
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
 )

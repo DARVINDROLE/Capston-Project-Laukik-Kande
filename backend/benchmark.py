@@ -70,7 +70,7 @@ def run_for_size(db, size):
         f"- insertion_sort_count (reverse sorted, worst case): {sort_comparisons_worst:>10} comparisons"
     )
 
-    # --- search: build a title index, run present + absent lookups ---
+  
     index = [{"id": r["id"], "title": r["title"]} for r in records]
     sorted_index = copy.deepcopy(index)
     insertion_sort_count(sorted_index, "title")  # sort first (not timed here)

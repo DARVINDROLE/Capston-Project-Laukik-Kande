@@ -40,8 +40,7 @@ TITLE_SUBJECTS = [
 
 
 def make_title(i):
-    # Guarantee every title is unique so search-by-exact-title benchmarks
-    # have a well-defined single match.
+   
     return f"{random.choice(TITLE_WORDS)} {random.choice(TITLE_SUBJECTS)} #{i}"
 
 
@@ -59,8 +58,7 @@ def seed():
             project_name = f"Benchmark-{size}"
             project = db.query(models.Project).filter(models.Project.name == project_name).first()
             if project:
-                # Already seeded in a previous run -- skip to keep seed.py
-                # idempotent.
+                
                 print(f"{project_name}: already has a project (id={project.id}), skipping.")
                 continue
 
