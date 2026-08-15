@@ -1,0 +1,526 @@
+/* =====================================================================
+   TaskFlow — Dark Store Ops Console
+   Design tokens
+   ---------------------------------------------------------------------
+   Color    #ECEEF1 fog (page bg) · #FFFFFF surface · #1B2430 ink
+            #5B6472 muted ink · #2B3A67 indigo (structural accent)
+            #D64550 high · #E8A33D medium · #3E8E7E low
+   Type     IBM Plex Sans Condensed (labels/eyebrows, tracked caps)
+            IBM Plex Sans (body/UI) · IBM Plex Mono (ids, due dates)
+   Signature  Each task row carries a colored "manifest tab" on its
+              left edge — the priority bar — echoing a warehouse bin
+              label, plus a monospace ticket id (#T-001).
+   ===================================================================== */
+
+:root {
+  --fog: #ECEEF1;
+  --surface: #FFFFFF;
+  --ink: #1B2430;
+  --ink-muted: #5B6472;
+  --indigo: #2B3A67;
+  --indigo-dark: #1F2B4D;
+  --hairline: #D3D7DD;
+
+  --high: #D64550;
+  --high-bg: #FBE7E8;
+  --medium: #B9791E;
+  --medium-bg: #FBEED8;
+  --low: #2F7A6C;
+  --low-bg: #DFF0EC;
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-condensed: "IBM Plex Sans Condensed", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--fog);
+  background-image:
+    linear-gradient(var(--hairline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hairline) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 {
+  margin: 0;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+/* ---------------------------------------------------------------------
+   Sticky dispatch bar (persistent element — Task 9)
+   --------------------------------------------------------------------- */
+.dispatch-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--indigo);
+  color: #fff;
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  border-bottom: 3px solid var(--indigo-dark);
+  box-shadow: 0 2px 10px rgba(20, 26, 45, 0.25);
+}
+
+.dispatch-bar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dispatch-bar__mark {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 14px;
+  background: #fff;
+  color: var(--indigo);
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.02em;
+}
+
+.dispatch-bar__title {
+  font-family: var(--font-condensed);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.dispatch-bar__subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #C4CBE0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---------------------------------------------------------------------
+   Add-task form
+   --------------------------------------------------------------------- */
+.add-task-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 120px;
+  position: relative;
+}
+
+.field--grow {
+  flex: 1 1 240px;
+}
+
+.field label {
+  font-family: var(--font-condensed);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #C4CBE0;
+}
+
+.field input,
+.field select {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.field input::placeholder {
+  color: #9AA1AD;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: 3px solid #8FA0E0;
+  outline-offset: 1px;
+}
+
+.field input.invalid {
+  border-color: var(--high);
+  outline: 2px solid rgba(214, 69, 80, 0.35);
+}
+
+.field__error {
+  display: none;
+  font-size: 12px;
+  color: #FFD9D9;
+  font-weight: 500;
+}
+
+.field__error.visible {
+  display: block;
+}
+
+.btn {
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.btn--primary {
+  background: #F2A33C;
+  color: var(--indigo-dark);
+}
+
+.btn--primary:hover {
+  background: #FFB458;
+}
+
+.btn--primary:active {
+  transform: translateY(1px);
+}
+
+.btn--ghost {
+  background: transparent;
+  border: 1px solid var(--hairline);
+  color: var(--ink-muted);
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.btn--ghost:hover {
+  border-color: var(--indigo);
+  color: var(--indigo);
+}
+
+.btn--danger {
+  background: transparent;
+  border: 1px solid var(--high);
+  color: var(--high);
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.btn--danger:hover {
+  background: var(--high-bg);
+}
+
+.btn--small {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* ---------------------------------------------------------------------
+   Console body
+   --------------------------------------------------------------------- */
+.console {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 24px 80px;
+}
+
+.console__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.console__status {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.console__legend {
+  display: flex;
+  gap: 8px;
+}
+
+.legend-chip {
+  font-family: var(--font-condensed);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.legend-chip--high { background: var(--high-bg); color: var(--high); }
+.legend-chip--medium { background: var(--medium-bg); color: var(--medium); }
+.legend-chip--low { background: var(--low-bg); color: var(--low); }
+
+/* Task list container — deliberate box model: visible padding, border,
+   margin (Section 1, Task 10). */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px;
+  margin: 0 0 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.35);
+  min-height: 60px;
+}
+
+/* Individual task item — its own visible padding/border/margin */
+.task-item {
+  display: grid;
+  grid-template-columns: 10px 70px 1fr auto auto auto;
+  align-items: center;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin: 0;
+  box-shadow: 0 1px 2px rgba(20, 26, 45, 0.04);
+}
+
+.task-item__bar {
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--ink-muted);
+}
+
+.task-item__bar--high { background: var(--high); }
+.task-item__bar--medium { background: var(--medium); }
+.task-item__bar--low { background: var(--low); }
+
+.task-item__id {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.task-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.task-item__title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.task-item__title.done {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+.task-item__meta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.task-item__due::before {
+  content: "due ";
+  color: #A7ADB8;
+}
+
+.priority-pill {
+  font-family: var(--font-condensed);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  justify-self: start;
+}
+
+.priority-pill--high { background: var(--high-bg); color: var(--high); }
+.priority-pill--medium { background: var(--medium-bg); color: var(--medium); }
+.priority-pill--low { background: var(--low-bg); color: var(--low); }
+
+.task-item__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.status-toggle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border: 1px solid var(--hairline);
+  background: var(--fog);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  cursor: pointer;
+  color: var(--ink-muted);
+}
+
+.status-toggle:hover {
+  border-color: var(--indigo);
+  color: var(--indigo);
+}
+
+/* Inline edit mode */
+.task-item.editing {
+  grid-template-columns: 10px 1fr;
+}
+
+.task-item__edit-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.task-item__edit-form .field {
+  min-width: 110px;
+}
+
+.task-item__edit-form input,
+.task-item__edit-form select {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  font-size: 13px;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 14px;
+  padding: 30px 10px;
+}
+
+.site-footer {
+  text-align: center;
+  padding: 20px;
+}
+
+.conn-indicator {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.conn-indicator--pending { background: #E4E7EC; color: var(--ink-muted); }
+.conn-indicator--live { background: var(--low-bg); color: var(--low); }
+.conn-indicator--offline { background: var(--high-bg); color: var(--high); }
+
+/* =====================================================================
+   Breakpoint 1 — tablet / narrow desktop (Task 10)
+   ===================================================================== */
+@media (max-width: 768px) {
+  .dispatch-bar {
+    padding: 16px 18px;
+  }
+
+  .add-task-form {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .field {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .btn--primary {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .task-item {
+    grid-template-columns: 8px 1fr;
+    grid-template-areas:
+      "bar body"
+      "bar meta"
+      "bar actions";
+    row-gap: 8px;
+  }
+
+  .task-item__id { display: none; }
+
+  .task-item__actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}
+
+/* =====================================================================
+   Breakpoint 2 — phone (Task 10)
+   ===================================================================== */
+@media (max-width: 480px) {
+  .dispatch-bar__subtitle { display: none; }
+
+  .console {
+    padding: 18px 12px 60px;
+  }
+
+  .console__toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .task-item {
+    grid-template-columns: 6px 1fr;
+    padding: 12px;
+  }
+
+  .priority-pill {
+    justify-self: stretch;
+    text-align: center;
+  }
+
+  .task-item__actions {
+    flex-direction: column;
+  }
+
+  .task-item__actions button {
+    width: 100%;
+  }
+}

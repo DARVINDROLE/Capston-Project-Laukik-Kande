@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Dark Store Ops Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Sticky dispatch bar: brand + add-task form. This is the one
+       persistent UI element the layout keeps pinned (Section 1, Task 9). -->
+  <header class="dispatch-bar" id="dispatch-bar">
+    <div class="dispatch-bar__brand">
+      <span class="dispatch-bar__mark">TF</span>
+      <div class="dispatch-bar__title-block">
+        <h1 class="dispatch-bar__title">TaskFlow</h1>
+        <p class="dispatch-bar__subtitle">Dark store engineering &mdash; ops console</p>
+      </div>
+    </div>
+
+    <form id="add-task-form" class="add-task-form" novalidate>
+      <div class="field field--grow">
+        <label for="task-title">Task title</label>
+        <input type="text" id="task-title" name="title" placeholder="e.g. Recalibrate scanner at bay 3" autocomplete="off" />
+        <span class="field__error" id="task-title-error" role="alert"></span>
+      </div>
+
+      <div class="field">
+        <label for="task-due-date">Due</label>
+        <input type="text" id="task-due-date" name="due_date" placeholder="e.g. next friday" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="task-priority">Priority</label>
+        <select id="task-priority" name="priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="task-project">Project</label>
+        <select id="task-project" name="project_id"></select>
+      </div>
+
+      <button type="submit" class="btn btn--primary">
+        <span aria-hidden="true">＋</span> Add task
+      </button>
+    </form>
+  </header>
+
+  <main class="console">
+    <div class="console__toolbar">
+      <div class="console__status" id="console-status" aria-live="polite">Loading tasks&hellip;</div>
+      <div class="console__legend">
+        <span class="legend-chip legend-chip--high">High</span>
+        <span class="legend-chip legend-chip--medium">Medium</span>
+        <span class="legend-chip legend-chip--low">Low</span>
+      </div>
+    </div>
+
+    <!-- Container that holds the rendered task list -->
+    <section id="task-list" class="task-list" aria-label="Task list"></section>
+
+    <p class="empty-state" id="empty-state" hidden>
+      No tasks yet. Use the form above to dispatch the first one.
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <span id="conn-indicator" class="conn-indicator conn-indicator--pending">connecting&hellip;</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
